@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#21A038" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2321a038'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+<title>Управление изменениями — Модуль 2 · Программа</title>
+<meta name="description" content="Программа двухдневного тренинга «Управление изменениями» (Модуль 2), 1–2 июля 2026." />
+<style>
+  :root {
+    --green: #21a038;
+    --green-dark: #168a2c;
+    --green-soft: #eaf7ed;
+    --green-soft-2: #f4fbf6;
+    --ink: #1a2024;
+    --muted: #6b7780;
+    --line: #e6ebe8;
+    --bg: #f6f8f7;
+    --card: #ffffff;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(16, 40, 24, .04), 0 8px 24px rgba(16, 40, 24, .06);
+    font-synthesis: none;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ---------- Header ---------- */
+  header.top {
+    background: linear-gradient(135deg, var(--green) 0%, #2bb84a 60%, #36c95a 100%);
+    color: #fff;
+    padding: 28px 0 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.top::after {
+    content: "";
+    position: absolute;
+    right: -60px; top: -70px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle at center, rgba(255,255,255,.18), rgba(255,255,255,0) 70%);
+    border-radius: 50%;
+  }
+  .top-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .2px; opacity: .96; font-size: 15px; }
+  .brand .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff;
+    display: inline-grid; place-items: center;
+    color: var(--green); font-weight: 900; font-size: 12px;
+  }
+  h1 { margin: 14px 0 6px; font-size: clamp(22px, 5.5vw, 34px); line-height: 1.15; font-weight: 800; }
+  .sub { font-size: clamp(14px, 3.6vw, 17px); opacity: .92; font-weight: 500; }
+
+  /* ---------- Live status ---------- */
+  .status {
+    margin: -22px 0 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .status .label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(33,160,56,.5); animation: pulse 2s infinite; flex: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(33,160,56,.45);} 70% { box-shadow: 0 0 0 9px rgba(33,160,56,0);} 100% { box-shadow: 0 0 0 0 rgba(33,160,56,0);} }
+  .status .now-title { font-size: 17px; font-weight: 700; margin-top: 4px; }
+  .status .now-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .status .next-line { font-size: 13.5px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink); }
+  .status .next-line b { color: var(--green-dark); }
+
+  /* ---------- Day tabs (mobile) ---------- */
+  .tabs { display: none; gap: 8px; margin: 0 0 18px; position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+  .tabs button {
+    flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 15px; padding: 11px 8px; border-radius: 12px; cursor: pointer;
+    transition: .15s;
+  }
+  .tabs button .d { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .tabs button.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .tabs button.active .d { color: rgba(255,255,255,.85); }
+
+  /* ---------- Days grid ---------- */
+  .days { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+
+  .day-head { display: flex; align-items: baseline; gap: 10px; margin: 4px 2px 14px; }
+  .day-head .num {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--green-soft); color: var(--green-dark);
+    display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none;
+  }
+  .day-head .dt { font-weight: 800; font-size: 18px; }
+  .day-head .dow { color: var(--muted); font-weight: 600; font-size: 14px; }
+
+  /* ---------- Session cards ---------- */
+  .session {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(16,40,24,.03);
+    transition: opacity .25s, border-color .25s, box-shadow .25s, transform .15s;
+  }
+  .session .time { font-size: 13px; font-weight: 800; color: var(--green-dark); letter-spacing: .2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .session .title { font-size: 15.5px; font-weight: 700; margin: 3px 0 0; }
+  .session ul { margin: 8px 0 2px; padding-left: 18px; }
+  .session li { font-size: 13.5px; color: #404b52; margin: 3px 0; }
+
+  /* break style */
+  .session.break {
+    background: var(--green-soft-2);
+    border-style: dashed;
+    padding: 9px 15px;
+  }
+  .session.break .title { font-weight: 600; font-size: 14px; color: var(--muted); margin: 0; }
+  .session.break .time { color: var(--muted); }
+
+  /* state: past */
+  .session.past { opacity: .5; }
+  .session.past.break { opacity: .4; }
+  /* state: now */
+  .session.now {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(33,160,56,.18), 0 10px 26px rgba(33,160,56,.14);
+    transform: translateY(-1px);
+  }
+  /* state: next */
+  .session.next { border-color: #bfe6c8; }
+
+  .badge {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+    padding: 2px 8px; border-radius: 999px; line-height: 1.5;
+  }
+  .badge.now { background: var(--green); color: #fff; }
+  .badge.next { background: var(--green-soft); color: var(--green-dark); }
+
+  footer {
+    margin-top: 34px; text-align: center; color: var(--muted); font-size: 12.5px;
+  }
+  footer .clock { font-weight: 700; color: var(--ink); }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 760px) {
+    .days { grid-template-columns: 1fr; gap: 0; }
+    .tabs { display: flex; }
+    .day[data-day="2"] { display: none; }
+    body.show2 .day[data-day="1"] { display: none; }
+    body.show2 .day[data-day="2"] { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="dot">S</span> Sbergile</div>
+    <h1>Управление изменениями</h1>
+    <div class="sub">Модуль 2 · Двухдневный тренинг · 1–2 июля 2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="status" id="status">
+    <div class="label"><span class="pulse"></span> <span id="statusLabel">Сейчас</span></div>
+    <div class="now-title" id="nowTitle">Загрузка программы…</div>
+    <div class="now-meta" id="nowMeta"></div>
+    <div class="next-line" id="nextLine" hidden></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tab1" class="active" onclick="showDay(1)">1 июля <span class="d">Среда</span></button>
+    <button id="tab2" onclick="showDay(2)">2 июля <span class="d">Четверг</span></button>
+  </div>
+
+  <div class="days" id="days">
+    <section class="day" data-day="1">
+      <div class="day-head"><span class="num">1</span><span class="dt">1 июля</span><span class="dow">среда</span></div>
+      <div class="list" id="list1"></div>
+    </section>
+    <section class="day" data-day="2">
+      <div class="day-head"><span class="num">2</span><span class="dt">2 июля</span><span class="dow">четверг</span></div>
+      <div class="list" id="list2"></div>
+    </section>
+  </div>
+
+  <footer>
+    <div>Время по Москве (МСК) · <span class="clock" id="clock">—</span></div>
+    <div style="margin-top:6px;">Программа тренинга «Управление изменениями», Модуль 2</div>
+  </footer>
+
+</div>
+
+<script>
+// ---- Программа. start/end в формате времени МСК (UTC+3), даты 2026-07-01 / 07-02 ----
+const DATE = { 1: "2026-07-01", 2: "2026-07-02" };
+
+const PROGRAM = {
+  1: [
+    { s: "10:00", e: "10:15", t: "Открытие программы: формат и повестка" },
+    { s: "10:15", e: "12:00", t: "Управление изменений и обзор подходов", items: [
+        "Что такое изменение",
+        "Успешность изменений и частые ошибки",
+        "Обзор модели изменений Д. Коттера" ] },
+    { s: "12:00", e: "12:20", t: "Кофе-брейк", brk: true },
+    { s: "12:20", e: "14:00", t: "Обзор гибких подходов к управлению проектом изменений", items: [
+        "Обзор ключевых принципов гибкого подхода к управлению проектов",
+        "Сравнение проектного и итерационно-инкрементального подходов",
+        "Создание видения (паспорта) проекта изменений" ] },
+    { s: "14:00", e: "15:00", t: "Обед", brk: true },
+    { s: "15:00", e: "17:00", t: "Как формировать команду изменений", items: [
+        "Принципы формирования команды изменений",
+        "Бизнес-игра — как работает кроссфункциональная команда",
+        "Подходы к формированию кроссфункциональной команды" ] },
+    { s: "17:00", e: "17:20", t: "Кофе-брейк", brk: true },
+    { s: "17:20", e: "18:50", t: "Цели и метрики изменений", items: [
+        "Как ставить цели команде изменений",
+        "Что такое метрика и как её использовать в работе команды изменений",
+        "Построение дерева метрик" ] },
+    { s: "18:50", e: "19:00", t: "Подведение промежуточных итогов" }
+  ],
+  2: [
+    { s: "10:00", e: "10:15", t: "Сбор участников, обзор повестки на день" },
+    { s: "10:15", e: "12:00", t: "Определение пилота проекта изменений", items: [
+        "Зачем нужен пилот?",
+        "Выбор пилота и постановка цели на пилот",
+        "Составление бэклога задач для проведения пилота с использованием Impact Mapping" ] },
+    { s: "12:00", e: "12:20", t: "Кофе-брейк", brk: true },
+    { s: "12:20", e: "14:00", t: "Роль коммуникаций в изменениях", items: [
+        "Почему коммуникации так важны",
+        "Бизнес-игра — коммуникации в команде",
+        "Конструктивная коммуникация" ] },
+    { s: "14:00", e: "15:00", t: "Обед", brk: true },
+    { s: "15:00", e: "17:00", t: "Формирование плана коммуникаций", items: [
+        "Создание плана коммуникаций для выбранного пилота",
+        "Как работать с сопротивлением сотрудников",
+        "Инструменты преодоления сопротивления" ] },
+    { s: "17:00", e: "17:20", t: "Кофе-брейк", brk: true },
+    { s: "17:20", e: "18:50", t: "Обзор Scrum-процесса", items: [
+        "Что такое Scrum и из чего он состоит",
+        "Обзор ролей и событий Scrum" ] },
+    { s: "18:50", e: "19:00", t: "Подведение итогов, закрытие сессии" }
+  ]
+};
+
+// Build a Date object for an MSK wall-clock time (UTC+3) on a given date.
+function mskDate(dateStr, hhmm) {
+  return new Date(dateStr + "T" + hhmm + ":00+03:00");
+}
+
+// Current time as a Date (absolute instant; comparisons are timezone-safe).
+function nowDate() { return new Date(); }
+
+// flatten sessions with absolute start/end
+const ALL = [];
+[1, 2].forEach(d => PROGRAM[d].forEach((it, i) => {
+  ALL.push({
+    day: d, idx: i, ...it,
+    start: mskDate(DATE[d], it.s),
+    end:   mskDate(DATE[d], it.e),
+    id: "s" + d + "_" + i
+  });
+}));
+
+function render() {
+  [1, 2].forEach(d => {
+    const host = document.getElementById("list" + d);
+    host.innerHTML = "";
+    PROGRAM[d].forEach((it, i) => {
+      const el = document.createElement("div");
+      el.className = "session" + (it.brk ? " break" : "");
+      el.id = "s" + d + "_" + i;
+      let bullets = "";
+      if (it.items) bullets = "<ul>" + it.items.map(x => "<li>" + x + "</li>").join("") + "</ul>";
+      el.innerHTML =
+        '<div class="time"><span>' + it.s + "–" + it.e + '</span><span class="badgeslot"></span></div>' +
+        '<div class="title">' + it.t + "</div>" + bullets;
+      host.appendChild(el);
+    });
+  });
+}
+
+function fmtClock(dt) {
+  return new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit"
+  }).format(dt);
+}
+function fmtDayLabel(d) { return d === 1 ? "1 июля" : "2 июля"; }
+
+function update() {
+  const now = nowDate();
+  document.getElementById("clock").textContent = fmtClock(now);
+
+  // clear states
+  ALL.forEach(x => {
+    const el = document.getElementById(x.id);
+    el.classList.remove("past", "now", "next");
+    const slot = el.querySelector(".badgeslot");
+    if (slot) slot.innerHTML = "";
+  });
+
+  let current = null, next = null;
+  for (const x of ALL) {
+    if (now >= x.end) { document.getElementById(x.id).classList.add("past"); }
+    else if (now >= x.start && now < x.end) { current = x; }
+    else if (now < x.start && !next) { next = x; }
+  }
+
+  const sLabel = document.getElementById("statusLabel");
+  const nowTitle = document.getElementById("nowTitle");
+  const nowMeta = document.getElementById("nowMeta");
+  const nextLine = document.getElementById("nextLine");
+
+  const firstStart = ALL[0].start;
+  const lastEnd = ALL[ALL.length - 1].end;
+
+  if (current) {
+    const el = document.getElementById(current.id);
+    el.classList.add("now");
+    const slot = el.querySelector(".badgeslot");
+    if (slot) slot.innerHTML = '<span class="badge now">сейчас</span>';
+    sLabel.textContent = "Идёт сейчас";
+    nowTitle.textContent = current.t;
+    nowMeta.textContent = fmtDayLabel(current.day) + " · " + current.s + "–" + current.e;
+  } else if (now < firstStart) {
+    sLabel.textContent = "Скоро старт";
+    nowTitle.textContent = "Тренинг начнётся 1 июля в 10:00";
+    nowMeta.textContent = "До начала — " + humanLeft(firstStart - now);
+  } else if (now > lastEnd) {
+    sLabel.textContent = "Завершено";
+    nowTitle.textContent = "Программа завершена. Спасибо за участие!";
+    nowMeta.textContent = "";
+  } else {
+    // в перерыве между сессиями (например, ночь между днями)
+    sLabel.textContent = "Перерыв";
+    nowTitle.textContent = "Сейчас перерыв в программе";
+    nowMeta.textContent = "";
+  }
+
+  if (next && now <= lastEnd) {
+    el_next(next);
+  } else {
+    nextLine.hidden = true;
+  }
+
+  function el_next(n) {
+    const el = document.getElementById(n.id);
+    el.classList.add("next");
+    const slot = el.querySelector(".badgeslot");
+    if (slot && !current) slot.innerHTML = '<span class="badge next">далее</span>';
+    else if (slot) slot.innerHTML = '<span class="badge next">далее</span>';
+    nextLine.hidden = false;
+    nextLine.innerHTML = "Далее: <b>" + n.t + "</b> — " + fmtDayLabel(n.day) + ", " + n.s;
+  }
+}
+
+function humanLeft(ms) {
+  const totalMin = Math.round(ms / 60000);
+  const days = Math.floor(totalMin / 1440);
+  const hours = Math.floor((totalMin % 1440) / 60);
+  const mins = totalMin % 60;
+  const parts = [];
+  if (days) parts.push(days + " дн.");
+  if (hours) parts.push(hours + " ч.");
+  if (mins && !days) parts.push(mins + " мин.");
+  return parts.join(" ") || "меньше минуты";
+}
+
+function showDay(d) {
+  document.body.classList.toggle("show2", d === 2);
+  document.getElementById("tab1").classList.toggle("active", d === 1);
+  document.getElementById("tab2").classList.toggle("active", d === 2);
+}
+
+// init
+render();
+update();
+setInterval(update, 30000);
+
+// On mobile, auto-open the relevant day during the event.
+(function autoDay() {
+  if (window.matchMedia("(max-width: 760px)").matches) {
+    const now = nowDate();
+    if (now >= mskDate(DATE[2], "00:00")) showDay(2);
+  }
+})();
+</script>
+</body>
+</html>
